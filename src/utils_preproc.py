@@ -3,16 +3,12 @@
 # Description : preprocessing functions 
 #--------------------
 
-import streamlit as st
-import plotly.express as px
 import pandas as pd
 import numpy as np
-from streamlit import session_state as ss
 import requests
 from io import BytesIO
 from datetime import datetime
 import hashlib
-from config import FLUNET_DATA_URL, FLUNET_META_URL
 
 #-----------------------------
 # helper functions (needed by main functions) 
@@ -122,7 +118,7 @@ def get_baseline_threshold(df, q, na_thld):
 #-----------------------------
 # main functions 
 
-def download_flunet_data(dummy = 55):
+def download_flunet_data(FLUNET_DATA_URL):
     """Download FluNet data"""
     # step-by-step import 
     try:
