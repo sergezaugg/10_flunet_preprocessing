@@ -273,3 +273,59 @@ def combine_bl_and_slope_summaries(dfma_temp, dfbl_temp):
 
 
 
+
+def prepare_flunet_data(df_dat, par, ts_today):
+
+    df_data = preprocess_flunet_data(df = df_dat)
+
+    # initialize data dependent objects in ss
+    df_latest_data = get_latest_date_per_group(df_data, ts_today = ts_today)
+
+    # remove all data that is too old already here 
+    mask = df_latest_data[['COUNTRY', 'ORIGIN_SOURCE', 'days_since']]
+    mask = mask[mask['days_since'] <= (par["nw_global"] )*7] # 
+    df_data = df_data.merge(mask, on=["COUNTRY", "ORIGIN_SOURCE"], how="right")
+
+    #------------------------------
+    # advanced pre-processing
+
+    # (1) advanced pre-processing (Slope)
+    obj = compute_recent_slope(df_data, par["nw_ma"] , par["ma_bin_size"], par["ma_degree"], par["nw_slo"], ts_today)
+
+    df_trace_ma, trace_x_range_ma, dfma_temp, stats_x_range_ma = obj # unwrap
+
+    # (2) advanced pre-processing (Flu Burden above Baseline)
+    obj = compute_recent_level(df_data, par["time_range_basli"], par["quantile_val"], 
+                               par["tol_thld"], par["na_thld"], par["time_range_trace"], 
+                               par["time_range_stats"], ts_today, par["mad_factor"])
+    
+    df_trace_bl, trace_x_range_bl, dfbl_temp, stats_x_range_bl = obj # unwrap
+
+    # (3) combine bl and slope summaries
+    df_metri_merged = combine_bl_and_slope_summaries(dfma_temp, dfbl_temp)
+
+    # (4) derive new indicator columns for 'COMBINED' = 'MAXCOMBINE'
+    df_metri_merged["rel_burden_is_max"] = (df_metri_merged["REL_BURDEN"].eq(
+        df_metri_merged.groupby("COUNTRY")["REL_BURDEN"].transform("max")))
+
+    df_metri_merged["perc_change_is_max"] = (df_metri_merged["PERC_CHANGE"].eq(
+        df_metri_merged.groupby("COUNTRY")["PERC_CHANGE"].transform("max")))
+
+
+    output_li = {
+        "df_data" : df_data,
+        "df_latest_data" : df_latest_data,
+        "df_trace_ma" : df_trace_ma,
+        "trace_x_range_ma" : trace_x_range_ma,
+        "stats_x_range_ma" : stats_x_range_ma,
+        "df_trace_bl" : df_trace_bl,
+        "trace_x_range_bl" : trace_x_range_bl,
+        "stats_x_range_bl" : stats_x_range_bl,
+        "df_metri_merged" : df_metri_merged,
+    }
+
+    return output_li
+
+
+
+
