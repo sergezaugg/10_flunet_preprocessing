@@ -3,9 +3,9 @@
 # Author : Serge Zaugg
 # Description: Full FluNet integration test
 #
-# pip install -e .
+# local "CI"
 # pip install pytest
-# pip install -r requirements.txt
+# pip install -e .
 # pytest tests/test_full.py -v
 #--------------------
 
