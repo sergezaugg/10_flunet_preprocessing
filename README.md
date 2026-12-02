@@ -35,31 +35,8 @@ pip install -e .
 ## Usage
 
 ```python
-from flunet_preproc import download_flunet_data, prepare_flunet_data
 
-FLUNET_DATA_URL = "https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv"
-
-param_li = {
-    # (1) advanced pre-processing (slope / percent change)
-    "nw_ma" : 20, 
-    "ma_bin_size" : 3, 
-    "ma_degree" : 1,
-    "nw_slo" : 6, 
-    # (2) advanced pre-processing (burden / above Baseline)
-    "time_range_basli" : 52*4,
-    "quantile_val" : 0.50, 
-    "mad_factor" : 0.5,
-    "tol_thld" : 10, 
-    "na_thld" : 0.40, # tolerance for prop NAs 
-    "time_range_trace" : 24,
-    "time_range_stats" : 6
-}
-
-df_dat, ts_download, sha256_download, dl_status = download_flunet_data(FLUNET_DATA_URL = FLUNET_DATA_URL)
-
-output_li = prepare_flunet_data(df_dat, par = param_li, ts_today = ts_download)
-
-output_li.keys()
+# TBD
 
 ```
 

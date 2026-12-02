@@ -47,7 +47,6 @@ def download_flunet_data(FLUNET_DATA_URL):
     return(df_dat, ts, sha256, data_source)
 
 
-
 #-----------------------------
 # helper functions (needed by several functions) 
 
@@ -58,9 +57,6 @@ def keep_n_most_recent_weeks_2(df, ref_date, keep_n_weeks):
     # return time range 
     xrange = [ref_date - pd.Timedelta(weeks=keep_n_weeks, days=1), ref_date]
     return df, xrange
-
-
-
 
 
 #-----------------------------
@@ -121,24 +117,24 @@ def get_recency_slope(df):
     
     return df_slopes_all
 
-def compute_recent_slope(df_data, nw_ma, ma_bin_size, ma_degree, nw_slo, ref_date):
+def compute_recent_slope(df_data, 
+                         ref_date, time_range_trace, time_range_stats, 
+                         ma_bin_size, ma_degree):
     """ advanced pre-processing (Slope) """
     df_ma = df_data # .copy()
     df_ma = df_ma[['COUNTRY', 'CNTRY' , 'ORIGIN_SOURCE', 'ISO_WEEKSTARTDATE', 'INF_ALL']]
-    df_ma, trace_x_range_ma = keep_n_most_recent_weeks_2(df_ma, ref_date = ref_date, keep_n_weeks = nw_ma)
-    df_trace_ma = polyreg_by_country_source(df_ma, bin_size = ma_bin_size, deg = ma_degree)
+    df_ma, trace_x_range = keep_n_most_recent_weeks_2(df_ma, ref_date = ref_date, keep_n_weeks = time_range_trace)
+    df_trace = polyreg_by_country_source(df_ma, bin_size = ma_bin_size, deg = ma_degree)
     # regression
-    df0 = df_trace_ma.copy()
-    df0, stats_x_range = keep_n_most_recent_weeks_2(df0, ref_date = ref_date, keep_n_weeks = nw_slo)
-    df_metri_ma = [get_recency_slope(df0[df0["ORIGIN_SOURCE"] == a]) for a in ["SENTINEL", "NONSENTINEL", "NOTDEFINED"]]
-    df_metri_ma = pd.concat(df_metri_ma, ignore_index=True)
-    return df_trace_ma, trace_x_range_ma, df_metri_ma, stats_x_range
-
+    df0 = df_trace.copy()
+    df0, stats_x_range = keep_n_most_recent_weeks_2(df0, ref_date = ref_date, keep_n_weeks = time_range_stats)
+    df_metri = [get_recency_slope(df0[df0["ORIGIN_SOURCE"] == a]) for a in ["SENTINEL", "NONSENTINEL", "NOTDEFINED"]]
+    df_metri = pd.concat(df_metri, ignore_index=True)
+    return df_trace, trace_x_range, df_metri, stats_x_range
 
 
 #-----------------------------
 # compute burden (abv BL)
-
 
 def get_baseline_threshold(df, q, na_thld):
     """
@@ -177,9 +173,9 @@ def get_baseline_threshold(df, q, na_thld):
     # return 
     return baseline_thlds
 
-
-
-def compute_recent_level(df_data, time_range_basli, quantile_val, tol_thld, na_thld, time_range_trace, time_range_stats, ref_date, mad_factor):
+def compute_recent_level(df_data, 
+                         ref_date, time_range_basli, time_range_trace, time_range_stats, 
+                         quantile_val, tol_thld, na_thld, mad_factor):
     """ """
     df_bl = df_data # .copy()
     # keep last years to compute baseline 
@@ -220,8 +216,6 @@ def compute_recent_level(df_data, time_range_basli, quantile_val, tol_thld, na_t
     df_metri["REL_BURDEN"] = df_metri["MEAN_INF"] / df_metri["INF_ALL_BASELINE"]
 
     return(df_trace, trace_x_range, df_metri, stats_x_range)
-
-
 
 
 #-----------------------------
@@ -295,51 +289,38 @@ def prepare_flunet_data(df_dat, par, ts_today):
     # remove all data that is too old already here 
     mask = df_latest_data[['COUNTRY', 'ORIGIN_SOURCE', 'days_since']]
     # mask = mask[mask['days_since'] <= (par["nw_global"] )*7] # 
-    mask = mask[mask['days_since'] <= (max(par["nw_slo"] , par["time_range_stats"]))*7] 
+    mask = mask[mask['days_since'] <= (max(par["time_range_stats_bl"] , par["time_range_stats_ma"]))*7] 
     df_data = df_data.merge(mask, on=["COUNTRY", "ORIGIN_SOURCE"], how="right")
-
-
-
-   
-
-
-
-
 
     # (1) advanced pre-processing (Slope)
     obj = compute_recent_slope(
         df_data = df_data, 
-        nw_ma = par["nw_ma"] , 
+        # time frames
+        ref_date = ts_today, 
+        time_range_trace = par["time_range_trace_ma"], 
+        time_range_stats = par["time_range_stats_ma"], 
+        # smoother
         ma_bin_size = par["ma_bin_size"], 
         ma_degree = par["ma_degree"], 
-        nw_slo = par["nw_slo"], 
-        ref_date = ts_today
     )
     
     df_trace_ma, trace_x_range_ma, dfma_temp, stats_x_range_ma = obj # unwrap
 
-
-
-
-
     # (2) advanced pre-processing (Flu Burden above Baseline)
     obj = compute_recent_level(
-        df_data = df_data, 
-        time_range_basli = par["time_range_basli"], 
+        df_data = df_data,
+        # time frames
+        ref_date = ts_today, 
+        time_range_basli = par["time_range_basli_bl"], 
+        time_range_trace = par["time_range_trace_bl"], 
+        time_range_stats = par["time_range_stats_bl"], 
+        # params for baseline thdl 
         quantile_val = par["quantile_val"], 
         tol_thld = par["tol_thld"], 
         na_thld = par["na_thld"], 
-        time_range_trace = par["time_range_trace"], 
-        time_range_stats = par["time_range_stats"], 
-        ref_date = ts_today, 
         mad_factor = par["mad_factor"])
     
     df_trace_bl, trace_x_range_bl, dfbl_temp, stats_x_range_bl = obj # unwrap
-
-
-
-
-
 
     # (3) combine bl and slope summaries
     df_metri_merged = combine_bl_and_slope_summaries(dfma_temp, dfbl_temp)
