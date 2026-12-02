@@ -1,9 +1,7 @@
-
 #--------------------             
 # Author : Serge Zaugg
 # Description: Full FluNet integration test
 #
-# local "CI"
 # pip install pytest
 # pip install -e .
 # pytest tests/test_full.py -v
@@ -19,18 +17,19 @@ from flunet_preproc import download_flunet_data, prepare_flunet_data
 FLUNET_DATA_URL = "https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv"
 
 PARAM_LI = {
-    "nw_global": 6,
-    "nw_ma": 20,
+    # (1) advanced pre-processing (slope / percent change)
+    "time_range_trace_ma": 20,
+    "time_range_stats_ma": 6,
     "ma_bin_size": 3,
     "ma_degree": 1,
-    "nw_slo": 6,
-    "time_range_basli": 52 * 4,
+    # (2) advanced pre-processing (burden / above Baseline)
+    "time_range_basli_bl": 52 * 4,
+    "time_range_trace_bl": 20,
+    "time_range_stats_bl": 6,
     "quantile_val": 0.50,
     "mad_factor": 0.5,
     "tol_thld": 10,
     "na_thld": 0.40,
-    "time_range_trace": 24,
-    "time_range_stats": 6,
 }
 
 @pytest.fixture(scope="session")
