@@ -19,9 +19,7 @@ from flunet_preproc import download_flunet_data, prepare_flunet_data
 FLUNET_DATA_URL = "https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv"
 
 PARAM_LI = {
-    "max_countries_in_plots": 20,
     "nw_global": 6,
-    "top_n": 5,
     "nw_ma": 20,
     "ma_bin_size": 3,
     "ma_degree": 1,

@@ -1,20 +1,19 @@
 #--------------------             
 # Author : Serge Zaugg
 # Description : flunet preprocessing
+# 
 # run locally : streamlit run stmain.py
-#--------------------
-
 # from src.flunet_preproc import download_flunet_data, prepare_flunet_data
 # pip install -e .
+#--------------------
+
 from flunet_preproc import download_flunet_data, prepare_flunet_data
 
 FLUNET_DATA_URL = "https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv"
 # FLUNET_DATA_URL = "https://xmart-api-public.who.int/blablabal=csv" # intentional wrong path for dev 
 
 param_li = {
-    "max_countries_in_plots" : 20,
     "nw_global" : 6, # weeks from ref to be used for stats 
-    "top_n" : 5, # how much to show in 'top' pages
     # (1) advanced pre-processing (slope / percent change)
     "nw_ma" : 20, # 15
     "ma_bin_size" : 3, # 4
