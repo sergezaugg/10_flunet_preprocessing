@@ -7,7 +7,8 @@
 # pip install -e .
 #--------------------
 
-from flunet_preproc import download_flunet_data, prepare_flunet_data
+# from flunet_preproc import download_flunet_data, prepare_flunet_data
+from src.flunet_preproc import download_flunet_data, prepare_flunet_data
 
 FLUNET_DATA_URL = "https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv"
 # FLUNET_DATA_URL = "https://xmart-api-public.who.int/blablabal=csv" # intentional wrong path for dev 
@@ -32,6 +33,7 @@ param_li = {
 #------------------------------
 # download and pre-process (do once)
 df_dat, ts_download, sha256_download, dl_status = download_flunet_data(FLUNET_DATA_URL = FLUNET_DATA_URL)
+
 output_li = prepare_flunet_data(df_dat, par = param_li, ts_today = ts_download)
 
 output_li.keys()
