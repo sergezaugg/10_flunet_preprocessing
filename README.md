@@ -40,7 +40,6 @@ from flunet_preproc import download_flunet_data, prepare_flunet_data
 FLUNET_DATA_URL = "https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv"
 
 param_li = {
-    "nw_global" : 6, 
     # (1) advanced pre-processing (slope / percent change)
     "nw_ma" : 20, 
     "ma_bin_size" : 3, 

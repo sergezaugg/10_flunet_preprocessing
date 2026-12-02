@@ -14,7 +14,6 @@ FLUNET_DATA_URL = "https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv"
 # FLUNET_DATA_URL = "https://xmart-api-public.who.int/blablabal=csv" # intentional wrong path for dev 
 
 param_li = {
-    "nw_global" : 6, # weeks from ref to be used for stats 
     # (1) advanced pre-processing (slope / percent change)
     "nw_ma" : 20, # 15
     "ma_bin_size" : 3, # 4

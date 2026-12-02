@@ -1,4 +1,3 @@
-
 #--------------------             
 # Author : Serge Zaugg
 # Description: Full FluNet integration test
@@ -19,7 +18,6 @@ from flunet_preproc import download_flunet_data, prepare_flunet_data
 FLUNET_DATA_URL = "https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv"
 
 PARAM_LI = {
-    "nw_global": 6,
     "nw_ma": 20,
     "ma_bin_size": 3,
     "ma_degree": 1,

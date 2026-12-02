@@ -294,7 +294,8 @@ def prepare_flunet_data(df_dat, par, ts_today):
 
     # remove all data that is too old already here 
     mask = df_latest_data[['COUNTRY', 'ORIGIN_SOURCE', 'days_since']]
-    mask = mask[mask['days_since'] <= (par["nw_global"] )*7] # 
+    # mask = mask[mask['days_since'] <= (par["nw_global"] )*7] # 
+    mask = mask[mask['days_since'] <= (max(par["nw_slo"] , par["time_range_stats"]))*7] 
     df_data = df_data.merge(mask, on=["COUNTRY", "ORIGIN_SOURCE"], how="right")
 
 
