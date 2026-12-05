@@ -3,6 +3,8 @@
 [![Python package tests](https://github.com/sergezaugg/10_flunet_preprocessing/actions/workflows/tests.yml/badge.svg)](https://github.com/sergezaugg/10_flunet_preprocessing/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![GitHub tag](https://img.shields.io/github/v/tag/USERNAME/REPOSITORY)](https://github.com/USERNAME/REPOSITORY/tags)
+[![Version](https://img.shields.io/github/v/tag/USERNAME/REPOSITORY)](https://github.com/USERNAME/REPOSITORY/tags)
 
 A lightweight Python package for downloading and preprocessing WHO FluNet influenza surveillance data.
 
