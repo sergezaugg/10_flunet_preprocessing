@@ -2,8 +2,8 @@
 
 [![Python package tests](https://github.com/sergezaugg/10_flunet_preprocessing/actions/workflows/tests.yml/badge.svg)](https://github.com/sergezaugg/10_flunet_preprocessing/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
 [![GitHub tag](https://img.shields.io/github/v/tag/sergezaugg/10_flunet_preprocessing)](https://github.com/sergezaugg/10_flunet_preprocessing/tags)
+![License](https://img.shields.io/badge/license-MIT-green)
 
 
 A lightweight Python package for downloading and preprocessing WHO FluNet influenza surveillance data.
@@ -20,7 +20,7 @@ Designed to share reusable preprocessing functions across data analysis and visu
 
 ## Installation
 
-Requires Python ≥ 3.12.
+Requires Python 3.12.
 
 Install directly from GitHub:
 
@@ -43,18 +43,6 @@ pip install -e .
 ```
 
 `output_li` contains processed DataFrames and derived surveillance metrics.
-
-## Testing
-
-Run the integration tests with pytest:
-
-```bash
-pip install -e .
-pip install pytest
-pytest tests/ -v
-```
-
-Tests cover data downloading, preprocessing and output validation.
 
 ## Dependencies
 
