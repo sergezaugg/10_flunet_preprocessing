@@ -19,7 +19,7 @@ param_li = {
     "time_range_stats_ma" : 6, 
     "ma_bin_size" : 3, # 4
     "ma_degree" : 1,
-    "ma_n_min" : 3, 
+    "ma_n_min" : 3, # min n to compute slope 
     # (2) advanced pre-processing (burden / above Baseline)
     "time_range_basli_bl" : 52*4,
     "time_range_trace_bl" : 20,
@@ -37,6 +37,18 @@ output_li = prepare_flunet_data(df_dat, par = param_li, ts_today = ts_download)
 output_li.keys()
 
 
+import pandas as pd
+pd.set_option("display.max_rows", 300)
+
+
+output_li['df_metri_merged'][['COUNTRY', 'ORIGIN_SOURCE',  'N_VALID', 'PERC_CHANGE',]].sort_values('N_VALID').head(40)
+
+output_li['df_metri_merged'].columns
+
+
+
+
+# -------------------------
 
 df_dat.shape
 
