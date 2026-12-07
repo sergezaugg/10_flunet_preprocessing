@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flunet_preproc"
-version = "1.0.4.dev0"
+version = "1.0.4"
 description = "Shared data Flunet preprocessing functions"
 requires-python = ">=3.12"
 dependencies = [
