@@ -84,7 +84,7 @@ def polyreg_by_country_source(df, bin_size, deg):
     df.loc[df["INF_MA"] < 0.0, "INF_MA"] = 0.0 # replace neg val by 0.0
     return df
 
-def get_recency_slope(df):
+def get_recency_slope(df, n_min):
     """
     TBD
     """
@@ -99,7 +99,8 @@ def get_recency_slope(df):
                    g.loc[g["INF_MA"].notna(), "INF_MA"], # that is y
                    1 # degree 1 = linear regression
                )[0] # this is b1 = slope
-               if g["INF_MA"].notna().sum() >= 3
+               # suppress output if n too small 
+               if g["INF_MA"].notna().sum() >= n_min
                else np.nan
            ),
            include_groups=False
@@ -119,7 +120,7 @@ def get_recency_slope(df):
 
 def compute_recent_slope(df_data, 
                          ref_date, time_range_trace, time_range_stats, 
-                         ma_bin_size, ma_degree):
+                         ma_bin_size, ma_degree, n_min):
     """ advanced pre-processing (Slope) """
     df_ma = df_data # .copy()
     df_ma = df_ma[['COUNTRY', 'CNTRY' , 'ORIGIN_SOURCE', 'ISO_WEEKSTARTDATE', 'INF_ALL']]
@@ -128,7 +129,7 @@ def compute_recent_slope(df_data,
     # regression
     df0 = df_trace.copy()
     df0, stats_x_range = keep_n_most_recent_weeks_2(df0, ref_date = ref_date, keep_n_weeks = time_range_stats)
-    df_metri = [get_recency_slope(df0[df0["ORIGIN_SOURCE"] == a]) for a in ["SENTINEL", "NONSENTINEL", "NOTDEFINED"]]
+    df_metri = [get_recency_slope(df0[df0["ORIGIN_SOURCE"] == a], n_min = n_min) for a in ["SENTINEL", "NONSENTINEL", "NOTDEFINED"]]
     df_metri = pd.concat(df_metri, ignore_index=True)
     return df_trace, trace_x_range, df_metri, stats_x_range
 
@@ -175,10 +176,10 @@ def get_baseline_threshold(df, q, na_thld):
 
 def compute_recent_level(df_data, 
                          ref_date, time_range_basli, time_range_trace, time_range_stats, 
-                         quantile_val, tol_thld, na_thld, mad_factor):
+                         quantile_val, tol_thld, na_thld, mad_factor, n_min):
     """ """
     df_bl = df_data # .copy()
-    # keep last years to compute baseline 
+    # keep only recent values to compute baseline 
     df_bl, _ = keep_n_most_recent_weeks_2(df_bl, ref_date = ref_date, keep_n_weeks = time_range_basli)
     # get baseline (for all countries)
     bl_thld = get_baseline_threshold(df_bl, quantile_val, na_thld)
@@ -196,7 +197,7 @@ def compute_recent_level(df_data,
         .groupby(["COUNTRY", "ORIGIN_SOURCE"], as_index=False) # extract summaries by group
         .agg(
             N_ABOVE_BASELINE=("ABOVE_BASELINE", "sum"),
-            N_VALID=("INF_ALL", "count"),  # NEW - get number of non-NA INF_ALL rows
+            N_VALID=("INF_ALL", "count"), # NEW - get number of non-NA INF_ALL rows
             INF_ALL_QUANT = ("INF_ALL_BASELINE", "first"),
             INF_ALL_MAD   = ("INF_ALL_MAD", "first"),
             ISO_WEEKSTARTDATE=("ISO_WEEKSTARTDATE", "max"),
@@ -214,6 +215,9 @@ def compute_recent_level(df_data,
 
     # get simple mean base metric of burden 
     df_metri["REL_BURDEN"] = df_metri["MEAN_INF"] / df_metri["INF_ALL_BASELINE"]
+
+    # suppress output if n too small 
+    df_metri.loc[df_metri["N_VALID"] < n_min, "REL_BURDEN"] = pd.NA
 
     return(df_trace, trace_x_range, df_metri, stats_x_range)
 
@@ -302,6 +306,7 @@ def prepare_flunet_data(df_dat, par, ts_today):
         # smoother
         ma_bin_size = par["ma_bin_size"], 
         ma_degree = par["ma_degree"], 
+        n_min = par["ma_n_min"], 
     )
     
     df_trace_ma, trace_x_range_ma, dfma_temp, stats_x_range_ma = obj # unwrap
@@ -318,7 +323,9 @@ def prepare_flunet_data(df_dat, par, ts_today):
         quantile_val = par["quantile_val"], 
         tol_thld = par["tol_thld"], 
         na_thld = par["na_thld"], 
-        mad_factor = par["mad_factor"])
+        mad_factor = par["mad_factor"],
+        n_min = par["bl_n_min"], 
+    )
     
     df_trace_bl, trace_x_range_bl, dfbl_temp, stats_x_range_bl = obj # unwrap
 
