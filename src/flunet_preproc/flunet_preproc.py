@@ -176,10 +176,10 @@ def get_baseline_threshold(df, q, na_thld):
 
 def compute_recent_level(df_data, 
                          ref_date, time_range_basli, time_range_trace, time_range_stats, 
-                         quantile_val, tol_thld, na_thld, mad_factor):
+                         quantile_val, tol_thld, na_thld, mad_factor, n_min):
     """ """
     df_bl = df_data # .copy()
-    # keep last years to compute baseline 
+    # keep only recent values to compute baseline 
     df_bl, _ = keep_n_most_recent_weeks_2(df_bl, ref_date = ref_date, keep_n_weeks = time_range_basli)
     # get baseline (for all countries)
     bl_thld = get_baseline_threshold(df_bl, quantile_val, na_thld)
@@ -197,7 +197,7 @@ def compute_recent_level(df_data,
         .groupby(["COUNTRY", "ORIGIN_SOURCE"], as_index=False) # extract summaries by group
         .agg(
             N_ABOVE_BASELINE=("ABOVE_BASELINE", "sum"),
-            N_VALID=("INF_ALL", "count"),  # NEW - get number of non-NA INF_ALL rows
+            N_VALID=("INF_ALL", "count"), # NEW - get number of non-NA INF_ALL rows
             INF_ALL_QUANT = ("INF_ALL_BASELINE", "first"),
             INF_ALL_MAD   = ("INF_ALL_MAD", "first"),
             ISO_WEEKSTARTDATE=("ISO_WEEKSTARTDATE", "max"),
@@ -215,6 +215,9 @@ def compute_recent_level(df_data,
 
     # get simple mean base metric of burden 
     df_metri["REL_BURDEN"] = df_metri["MEAN_INF"] / df_metri["INF_ALL_BASELINE"]
+
+    # suppress output if n too small 
+    df_metri.loc[df_metri["N_VALID"] < n_min, "REL_BURDEN"] = pd.NA
 
     return(df_trace, trace_x_range, df_metri, stats_x_range)
 
@@ -320,7 +323,9 @@ def prepare_flunet_data(df_dat, par, ts_today):
         quantile_val = par["quantile_val"], 
         tol_thld = par["tol_thld"], 
         na_thld = par["na_thld"], 
-        mad_factor = par["mad_factor"])
+        mad_factor = par["mad_factor"],
+        n_min = par["bl_n_min"], 
+    )
     
     df_trace_bl, trace_x_range_bl, dfbl_temp, stats_x_range_bl = obj # unwrap
 

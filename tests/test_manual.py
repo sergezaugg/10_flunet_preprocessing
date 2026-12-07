@@ -28,6 +28,7 @@ param_li = {
     "mad_factor" : 0.5,
     "tol_thld" : 10, # 10
     "na_thld" : 0.40, # tolerance for prop NAs 
+    "bl_n_min" : 3
 }
 
 # download and pre-process
@@ -41,7 +42,7 @@ import pandas as pd
 pd.set_option("display.max_rows", 300)
 
 
-output_li['df_metri_merged'][['COUNTRY', 'ORIGIN_SOURCE',  'N_VALID', 'PERC_CHANGE',]].sort_values('N_VALID').head(40)
+output_li['df_metri_merged'][['COUNTRY', 'ORIGIN_SOURCE',  'N_VALID', 'REL_BURDEN' , 'PERC_CHANGE',]].sort_values('N_VALID').head(40)
 
 output_li['df_metri_merged'].columns
 
