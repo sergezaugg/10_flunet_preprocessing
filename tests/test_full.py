@@ -96,15 +96,10 @@ def test_preprocessing_returns_dataframes(processed_data):
         assert not processed_data[key].empty, key
 
 
-# def test_preprocessing_output_columns(processed_data):
-#     assert {"COUNTRY", "INF_ALL"}.issubset(processed_data["df_data"].columns)
-#     assert {"INF_MA"}.issubset(processed_data["df_trace_ma"].columns)
-#     assert {
-#         "INF_ALL_BASELINE",
-#         "REL_BURDEN",
-#         "PERC_CHANGE",
-#         "SLOPE",
-#     }.issubset(processed_data["df_metri_merged"].columns)
+def test_preprocessing_output_columns(processed_data):
+    assert {"COUNTRY", "INF_ALL"}.issubset(processed_data["df_data"].columns)
+    assert {"INF_MA"}.issubset(processed_data["df_trace_ma"].columns)
+  
 
 
 
