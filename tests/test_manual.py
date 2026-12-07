@@ -5,6 +5,7 @@
 # run locally : streamlit run stmain.py
 # from src.flunet_preproc import download_flunet_data, prepare_flunet_data
 # pip install -e .
+# pip install .
 #--------------------
 
 from flunet_preproc import download_flunet_data, prepare_flunet_data
@@ -18,6 +19,7 @@ param_li = {
     "time_range_stats_ma" : 6, 
     "ma_bin_size" : 3, # 4
     "ma_degree" : 1,
+    "ma_n_min" : 3, 
     # (2) advanced pre-processing (burden / above Baseline)
     "time_range_basli_bl" : 52*4,
     "time_range_trace_bl" : 20,
@@ -30,6 +32,45 @@ param_li = {
 
 # download and pre-process
 df_dat, ts_download, sha256_download, dl_status = download_flunet_data(FLUNET_DATA_URL = FLUNET_DATA_URL)
+
 output_li = prepare_flunet_data(df_dat, par = param_li, ts_today = ts_download)
 output_li.keys()
 
+
+
+df_dat.shape
+
+
+
+output_li.keys()
+
+
+output_li['df_data'].shape
+
+
+output_li['df_latest_data'].shape
+output_li['df_latest_data'].columns
+
+
+
+
+output_li['df_trace_ma'].shape
+output_li['trace_x_range_ma']
+output_li['stats_x_range_ma']
+
+output_li['df_trace_bl'].shape
+output_li['trace_x_range_bl']
+output_li['stats_x_range_bl']
+
+output_li['df_metri_merged'].shape
+output_li['df_metri_merged'].columns
+
+
+
+
+
+df_latest_data = output_li['df_latest_data']
+df_metri_merged = output_li['df_metri_merged']
+
+
+aa=44

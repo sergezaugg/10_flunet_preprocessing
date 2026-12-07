@@ -84,7 +84,7 @@ def polyreg_by_country_source(df, bin_size, deg):
     df.loc[df["INF_MA"] < 0.0, "INF_MA"] = 0.0 # replace neg val by 0.0
     return df
 
-def get_recency_slope(df):
+def get_recency_slope(df, n_min):
     """
     TBD
     """
@@ -99,7 +99,8 @@ def get_recency_slope(df):
                    g.loc[g["INF_MA"].notna(), "INF_MA"], # that is y
                    1 # degree 1 = linear regression
                )[0] # this is b1 = slope
-               if g["INF_MA"].notna().sum() >= 3
+               # suppress output if n too small 
+               if g["INF_MA"].notna().sum() >= n_min
                else np.nan
            ),
            include_groups=False
@@ -119,7 +120,7 @@ def get_recency_slope(df):
 
 def compute_recent_slope(df_data, 
                          ref_date, time_range_trace, time_range_stats, 
-                         ma_bin_size, ma_degree):
+                         ma_bin_size, ma_degree, n_min):
     """ advanced pre-processing (Slope) """
     df_ma = df_data # .copy()
     df_ma = df_ma[['COUNTRY', 'CNTRY' , 'ORIGIN_SOURCE', 'ISO_WEEKSTARTDATE', 'INF_ALL']]
@@ -128,7 +129,7 @@ def compute_recent_slope(df_data,
     # regression
     df0 = df_trace.copy()
     df0, stats_x_range = keep_n_most_recent_weeks_2(df0, ref_date = ref_date, keep_n_weeks = time_range_stats)
-    df_metri = [get_recency_slope(df0[df0["ORIGIN_SOURCE"] == a]) for a in ["SENTINEL", "NONSENTINEL", "NOTDEFINED"]]
+    df_metri = [get_recency_slope(df0[df0["ORIGIN_SOURCE"] == a], n_min = n_min) for a in ["SENTINEL", "NONSENTINEL", "NOTDEFINED"]]
     df_metri = pd.concat(df_metri, ignore_index=True)
     return df_trace, trace_x_range, df_metri, stats_x_range
 
@@ -302,6 +303,7 @@ def prepare_flunet_data(df_dat, par, ts_today):
         # smoother
         ma_bin_size = par["ma_bin_size"], 
         ma_degree = par["ma_degree"], 
+        n_min = par["ma_n_min"], 
     )
     
     df_trace_ma, trace_x_range_ma, dfma_temp, stats_x_range_ma = obj # unwrap
