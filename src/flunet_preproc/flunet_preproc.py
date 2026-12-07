@@ -270,15 +270,14 @@ def get_latest_date_per_group(df, ts_today):
     df["Latest date"] = (df["ISO_WEEKSTARTDATE"].dt.strftime("%Y-%m-%d"))
     return df
 
-def combine_bl_and_slope_summaries(dfma_temp, dfbl_temp):
+def compute_percent_change(dfma_temp, dfbl_temp):
+    # drop rows where metric is NA
     dfma_temp = dfma_temp.dropna(subset=["SLOPE"])
-    dfmerged = dfbl_temp.merge(dfma_temp, on=["COUNTRY", "ORIGIN_SOURCE"], how="outer", suffixes=("_bl", "_slo"))
-    # keep only one "latest date" column
-    dfmerged["ISO_WEEKSTARTDATE"] = (dfmerged[["ISO_WEEKSTARTDATE_slo", "ISO_WEEKSTARTDATE_bl"]].bfill(axis=1).iloc[:, 0])
-    dfmerged = dfmerged.drop(columns = ["ISO_WEEKSTARTDATE_slo", "ISO_WEEKSTARTDATE_bl"])
-    # remove redundant columns
-    dfmerged = dfmerged.drop(columns = ['CNTRY_bl'])
-    dfmerged = dfmerged.rename(columns={"CNTRY_slo": "CNTRY"})
+    dfbl_temp = dfbl_temp.dropna(subset=["INF_ALL_BASELINE"])
+    # keep min cols subset for merge
+    dfbl_temp = dfbl_temp[["COUNTRY", "ORIGIN_SOURCE", "INF_ALL_BASELINE"]]
+    # merge "INF_ALL_BASELINE" into dfma_temp 
+    dfmerged = dfma_temp.merge(dfbl_temp, on=["COUNTRY", "ORIGIN_SOURCE"], how="inner")
     # compute percent change 
     dfmerged['PERC_CHANGE'] = (100*(dfmerged['SLOPE']  / (dfmerged['INF_ALL_BASELINE']))).round(1)
     return dfmerged
@@ -329,27 +328,31 @@ def prepare_flunet_data(df_dat, par, ts_today):
     
     df_trace_bl, trace_x_range_bl, dfbl_temp, stats_x_range_bl = obj # unwrap
 
-    # (3) combine bl and slope summaries
-    df_metri_merged = combine_bl_and_slope_summaries(dfma_temp, dfbl_temp)
+    # (3) combine bl and slope to compute PERC_CHANGE
+    dfma_temp = compute_percent_change(dfma_temp, dfbl_temp)
+
+    # keep onyl rows with a valid value of REL_BURDEN
+    dfbl_temp = dfbl_temp.dropna(subset=["REL_BURDEN"])
 
     # (4) derive new indicator columns for 'COMBINED' = 'MAXCOMBINE'
-    df_metri_merged["rel_burden_is_max"] = (df_metri_merged["REL_BURDEN"].eq(
-        df_metri_merged.groupby("COUNTRY")["REL_BURDEN"].transform("max")))
-
-    df_metri_merged["perc_change_is_max"] = (df_metri_merged["PERC_CHANGE"].eq(
-        df_metri_merged.groupby("COUNTRY")["PERC_CHANGE"].transform("max")))
+    dfbl_temp["rel_burden_is_max"] = (dfbl_temp["REL_BURDEN"].eq(
+        dfbl_temp.groupby("COUNTRY")["REL_BURDEN"].transform("max")))
+    dfma_temp["perc_change_is_max"] = (dfma_temp["PERC_CHANGE"].eq(
+        dfma_temp.groupby("COUNTRY")["PERC_CHANGE"].transform("max")))
 
 
     output_li = {
         "df_data" : df_data,
-        "df_latest_data" : df_latest_data,
+        # "df_latest_data" : df_latest_data,
         "df_trace_ma" : df_trace_ma,
         "trace_x_range_ma" : trace_x_range_ma,
         "stats_x_range_ma" : stats_x_range_ma,
         "df_trace_bl" : df_trace_bl,
         "trace_x_range_bl" : trace_x_range_bl,
         "stats_x_range_bl" : stats_x_range_bl,
-        "df_metri_merged" : df_metri_merged,
+        # "df_metri_merged" : df_metri_merged,
+        "df_metri_ma" : dfma_temp,
+        "df_metri_bl" : dfbl_temp,
     }
 
     return output_li
