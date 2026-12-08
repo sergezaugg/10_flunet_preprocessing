@@ -20,28 +20,18 @@ Designed to share reusable preprocessing functions across data analysis and visu
 
 ## Installation
 
-Requires Python 3.12.
+Requires Python 3.12
 
 Install directly from GitHub:
 
 ```bash
-pip install git+https://github.com/sergezaugg/10_flunet_preprocessing.git
-```
-
-Or install locally in editable mode:
-
-```bash
-pip install -e .
+pip install git+https://github.com/sergezaugg/10_flunet_preprocessing.git@main
+pip install git+https://github.com/sergezaugg/10_flunet_preprocessing.git@vX.X.X
 ```
 
 ## Usage
 
-```python
-# TBD
-
-```
-
-`output_li` contains processed DataFrames and derived surveillance metrics.
+See the  [minimal usage script](tests/readme_usage.py)
 
 ## Dependencies
 
