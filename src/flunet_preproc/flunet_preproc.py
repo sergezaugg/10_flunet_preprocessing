@@ -17,11 +17,11 @@ import requests
 
 def download_flunet_data(FLUNET_DATA_URL):
     """Download FluNet data"""
-    # step-by-step import
+    # step-by-step download
     try:
         response = requests.get(FLUNET_DATA_URL, timeout=60)
         response.raise_for_status()
-        # Hash the original downloaded CSV bytes to get a pseudo version
+        # Hash the original downloaded bytes to get a pseudo version
         sha256 = hashlib.sha256(response.content).hexdigest()
         # Keep downloaded CSV in memory
         csv_data = BytesIO(response.content)
@@ -30,8 +30,8 @@ def download_flunet_data(FLUNET_DATA_URL):
             csv_data, engine="c", on_bad_lines="skip", low_memory=False
         )
         # get a timestamp
-        ts = datetime.now()  # .strftime("%Y-%m-%d %H:%M")
-        data_source = "😊 Sucessfully downloaded"
+        ts = datetime.now()  
+        data_source = "✔ Sucessfully downloaded"
 
     except (requests.RequestException, pd.errors.ParserError):
         # handle if not downloaded
@@ -45,10 +45,10 @@ def download_flunet_data(FLUNET_DATA_URL):
             pd.util.hash_pandas_object(df_dat, index=True).values.tobytes()
         ).hexdigest()
         ts = datetime(2026, 10, 5, 12, 0, 0)
-        data_source = "⚠️ Download failed — falling back to historical data"
+        data_source = "✘ Download failed — falling back to historical data"
 
     if df_dat.shape[1] != 53:
-        # handle if download successful but content is shit (FLUNET_DATA_URL sometimes does it)
+        # handle if download successful but content is shit
         df_dat = pd.read_csv(
             "historical_data/VIW_FNT_20261003.csv",
             engine="c",
@@ -59,7 +59,7 @@ def download_flunet_data(FLUNET_DATA_URL):
             pd.util.hash_pandas_object(df_dat, index=True).values.tobytes()
         ).hexdigest()
         ts = datetime(2026, 10, 5, 12, 0, 0)
-        data_source = "⚠️ Download failed — falling back to historical data"
+        data_source = "✘ Download failed — falling back to historical data"
 
     return (df_dat, ts, sha256, data_source)
 

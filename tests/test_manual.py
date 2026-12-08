@@ -46,10 +46,6 @@ len(output_li.keys())
 output_li["df_data"].shape
 output_li["df_data"].columns
 
-# # obsolete data age - will be removed
-# output_li['df_latest_data'].shape
-# output_li['df_latest_data'].columns
-
 # only recent values - to make mini-trace plots slope
 # contains the smoothed traces
 output_li["df_trace_ma"].shape
@@ -68,16 +64,12 @@ output_li["df_metri_bl"].shape
 output_li["df_metri_ma"].shape
 
 
-# # additional checks
-# output_li['df_metri_bl']["rel_burden_is_max"]
-# output_li['df_metri_ma']["perc_change_is_max"]
-# output_li['df_metri_bl']["COUNTRY"] .value_counts()
-# output_li['df_metri_ma']["COUNTRY"] .value_counts()
 
 
 import pandas as pd
 
 pd.set_option("display.max_rows", 300)
+
 output_li["df_metri_bl"][
     [
         "COUNTRY",
@@ -86,6 +78,8 @@ output_li["df_metri_bl"][
         "REL_BURDEN",
     ]
 ].sort_values("N_VALID").head(80)
+
+
 output_li["df_metri_ma"][
     [
         "COUNTRY",
