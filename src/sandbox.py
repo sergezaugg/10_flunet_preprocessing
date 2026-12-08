@@ -10,6 +10,13 @@
 # flunet_preproc @ git+https://github.com/sergezaugg/10_flunet_preprocessing.git@v1.0.3
 # flunet_preproc @ git+https://github.com/sergezaugg/10_flunet_preprocessing.git@v1.0.5
 
+
+# ---------------------------
+# pip install pytest
+# pip install -e .
+# pytest tests/test_full.py -v
+
+
 # ---------------------------
 # pip install ruff
 
@@ -36,9 +43,7 @@
 # ruff rule SIM118
 
 
-
-
-#------------------------------------
+# ------------------------------------
 # detect unused functions, attributes etc.
 # pip install vulture
 # vulture .

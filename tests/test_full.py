@@ -1,14 +1,11 @@
-#--------------------             
+# --------------------
 # Author : Serge Zaugg
 # Description: Full FluNet integration test
-#
-# pip install pytest
-# pip install -e .
-# pytest tests/test_full.py -v
-#--------------------
+# --------------------
 
 import pandas as pd
 import pytest
+
 from flunet_preproc import download_flunet_data, prepare_flunet_data
 
 # --------------------------------------------------
@@ -20,23 +17,25 @@ PARAM_LI = {
     # (1) advanced pre-processing (slope / percent change)
     "time_range_trace_ma": 20,
     "time_range_stats_ma": 6,
-    "ma_n_min" : 3, # min n to compute slope 
+    "ma_n_min": 3,  # min n to compute slope
     "ma_bin_size": 3,
     "ma_degree": 1,
     # (2) advanced pre-processing (burden / above Baseline)
     "time_range_basli_bl": 52 * 4,
     "time_range_trace_bl": 20,
     "time_range_stats_bl": 6,
-    "bl_n_min" : 3, # min n to compute burden 
+    "bl_n_min": 3,  # min n to compute burden
     "quantile_val": 0.50,
     "mad_factor": 0.5,
     "tol_thld": 10,
     "na_thld": 0.40,
 }
 
+
 @pytest.fixture(scope="session")
 def downloaded_data():
     return download_flunet_data(FLUNET_DATA_URL=FLUNET_DATA_URL)
+
 
 @pytest.fixture(scope="session")
 def processed_data(downloaded_data):
@@ -50,6 +49,7 @@ def processed_data(downloaded_data):
 
 # --------------------------------------------------
 #  tests
+
 
 def test_package_import():
     assert callable(download_flunet_data)
@@ -77,7 +77,7 @@ def test_preprocessing_output_keys(processed_data):
         "trace_x_range_bl",
         "stats_x_range_bl",
         "df_metri_ma",
-        "df_metri_bl", 
+        "df_metri_bl",
     }
     assert expected_keys.issubset(processed_data.keys())
 
@@ -88,7 +88,7 @@ def test_preprocessing_returns_dataframes(processed_data):
         "df_trace_ma",
         "df_trace_bl",
         "df_metri_ma",
-        "df_metri_bl", 
+        "df_metri_bl",
     ]
 
     for key in dataframe_keys:
@@ -99,10 +99,3 @@ def test_preprocessing_returns_dataframes(processed_data):
 def test_preprocessing_output_columns(processed_data):
     assert {"COUNTRY", "INF_ALL"}.issubset(processed_data["df_data"].columns)
     assert {"INF_MA"}.issubset(processed_data["df_trace_ma"].columns)
-  
-
-
-
-
-
-
