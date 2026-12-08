@@ -5,6 +5,11 @@
 
 
 # run locally : streamlit run stmain.py
+# from src.flunet_preproc import download_flunet_data, prepare_flunet_data
+# pip install -e .
+# pip install .
+
+# run locally : streamlit run stmain.py
 # pip install --upgrade git+https://github.com/sergezaugg/10_flunet_preprocessing.git@main
 # flunet_preproc @ git+https://github.com/sergezaugg/10_flunet_preprocessing.git@ae3c91edd98de048ac6a64c754d213408099bae2
 # flunet_preproc @ git+https://github.com/sergezaugg/10_flunet_preprocessing.git@v1.0.3
@@ -15,6 +20,7 @@
 # pip install pytest
 # pip install -e .
 # pytest tests/test_full.py -v
+# pytest tests/test_full.py -v -rP
 
 
 # ---------------------------

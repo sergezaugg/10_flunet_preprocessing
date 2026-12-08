@@ -1,11 +1,6 @@
 # --------------------
 # Author : Serge Zaugg
 # Description : flunet preprocessing
-#
-# run locally : streamlit run stmain.py
-# from src.flunet_preproc import download_flunet_data, prepare_flunet_data
-# pip install -e .
-# pip install .
 # --------------------
 
 from flunet_preproc import download_flunet_data, prepare_flunet_data
@@ -13,7 +8,7 @@ from flunet_preproc import download_flunet_data, prepare_flunet_data
 FLUNET_DATA_URL = "https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv"
 # FLUNET_DATA_URL = "https://xmart-api-public.who.int/blablabal=csv" # intentional wrong path for dev
 
-param_li = {
+PARAM_LI_1 = {
     # (1) advanced pre-processing (slope / percent change)
     "time_range_trace_ma": 20,  # 15
     "time_range_stats_ma": 6,  # 6,
@@ -31,38 +26,64 @@ param_li = {
     "na_thld": 0.40,  # tolerance for prop NAs
 }
 
+# make a second parameters version
+PARAM_LI_2 = PARAM_LI_1.copy()
+PARAM_LI_2["time_range_stats_ma"] = 9
+PARAM_LI_2["ma_n_min"] = 5
+PARAM_LI_2["time_range_stats_bl"] = 9
+PARAM_LI_2["bl_n_min"] = 5
+
+PARAM_LI_3 = PARAM_LI_1.copy()
+PARAM_LI_3["time_range_stats_ma"] = 5
+PARAM_LI_3["ma_n_min"] = 2
+PARAM_LI_3["time_range_stats_bl"] = 5
+PARAM_LI_3["bl_n_min"] = 2
+
 # download and pre-process
 df_dat, ts_download, sha256_download, dl_status = download_flunet_data(
     FLUNET_DATA_URL=FLUNET_DATA_URL
 )
+
+type(sha256_download)
+len(sha256_download)
+type(ts_download) 
+
 # apply main wrapper function
-output_li = prepare_flunet_data(df_dat, par=param_li, ts_today=ts_download)
+output_li_1 = prepare_flunet_data(df_dat, par=PARAM_LI_1, ts_today=ts_download)
+output_li_2 = prepare_flunet_data(df_dat, par=PARAM_LI_2, ts_today=ts_download)
+output_li_3 = prepare_flunet_data(df_dat, par=PARAM_LI_3, ts_today=ts_download)
 
 
+output_li_1["df_metri_bl"]['COUNTRY'].unique().shape
+output_li_2["df_metri_bl"]['COUNTRY'].unique().shape
+output_li_3["df_metri_bl"]['COUNTRY'].unique().shape
+
+
+output_li_1["df_metri_ma"]['COUNTRY'].unique().shape
+output_li_2["df_metri_ma"]['COUNTRY'].unique().shape
+output_li_3["df_metri_ma"]['COUNTRY'].unique().shape
 
 
 # output objects
-len(output_li.keys())
+len(output_li_1.keys())
 # selected subset of columns, apply sanity checks and a few new derived variables
-output_li["df_data"].shape
+output_li_1["df_data"].shape
 # only recent values - to make mini-trace plots slope
 # contains the smoothed traces
-output_li["df_trace_ma"].shape
-output_li["trace_x_range_ma"]
-output_li["stats_x_range_ma"]
+output_li_1["df_trace_ma"].shape
+output_li_1["trace_x_range_ma"]
+output_li_1["stats_x_range_ma"]
 # only recent values - to make mini-trace plots burden
 # just a subset of df_data
-output_li["df_trace_bl"].shape
-output_li["trace_x_range_bl"]
-output_li["stats_x_range_bl"]
+output_li_1["df_trace_bl"].shape
+output_li_1["trace_x_range_bl"]
+output_li_1["stats_x_range_bl"]
 # slope and burden for metrics cards
 # only rows with an actual metric values are here
-output_li["df_metri_bl"].shape
-output_li["df_metri_ma"].shape
+output_li_1["df_metri_bl"].shape
+output_li_1["df_metri_ma"].shape
 
 
-output_li["df_metri_bl"]['COUNTRY'].unique().shape
-output_li["df_metri_ma"]['COUNTRY'].unique().shape
 
 
 
@@ -77,7 +98,7 @@ output_li["df_metri_ma"]['COUNTRY'].unique().shape
 # -------------------------
 # do step by steps 
 
-par = param_li
+par = PARAM_LI_1
 ts_today=ts_download
 
 # direct import because not exposed in package 

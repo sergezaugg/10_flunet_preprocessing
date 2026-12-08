@@ -348,9 +348,6 @@ def preprocess_flunet_data(df):
     return df
 
 
-
-
-
 def compute_percent_change(dfma_temp, dfbl_temp):
     # drop rows where metric is NA
     dfma_temp = dfma_temp.dropna(subset=["SLOPE"])
