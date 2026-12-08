@@ -110,7 +110,7 @@ def get_recency_slope(df, n_min):
     TBD
     """
     # keep most recent per country (legacy - probably not needed)
-    df0 = df  # .sort_values("ISO_WEEKSTARTDATE", ascending=False).groupby("COUNTRY").head(n_weeks_for_slope)
+    df0 = df  
     df0 = df0.sort_values(["COUNTRY", "ISO_WEEKSTARTDATE"], ascending=[True, False])
     # compute slope from linear regression
     df0["SLOPE"] = (
@@ -348,31 +348,7 @@ def preprocess_flunet_data(df):
     return df
 
 
-def get_latest_date_per_group(df, ts_today):
-    """
-    Get latest date of available data per COUNTRY and ORIGIN_SOURCE
-    """
-    df = df[
-        [
-            "COUNTRY",
-            "ORIGIN_SOURCE",
-            "WHOREGION",
-            "FLUSEASON",
-            "ISO_WEEKSTARTDATE",
-            "INF_ALL",
-        ]
-    ]
-    df = df.dropna(subset=["INF_ALL"])
-    df = df.loc[
-        df.dropna(subset=["ISO_WEEKSTARTDATE"])
-        .groupby(["COUNTRY", "ORIGIN_SOURCE"])["ISO_WEEKSTARTDATE"]
-        .idxmax()
-    ]
-    df = df.drop(columns=["INF_ALL"])
-    # derive variable and convert types
-    df["days_since"] = (ts_today - df["ISO_WEEKSTARTDATE"]).dt.days
-    df["Latest date"] = df["ISO_WEEKSTARTDATE"].dt.strftime("%Y-%m-%d")
-    return df
+
 
 
 def compute_percent_change(dfma_temp, dfbl_temp):
@@ -390,21 +366,10 @@ def compute_percent_change(dfma_temp, dfbl_temp):
     return dfmerged
 
 
+# main wrapper for all pre-processing
 def prepare_flunet_data(df_dat, par, ts_today):
 
     df_data = preprocess_flunet_data(df=df_dat)
-
-    # initialize data dependent objects in ss
-    df_latest_data = get_latest_date_per_group(df_data, ts_today=ts_today)
-
-    # remove all data that is too old already here
-    mask = df_latest_data[["COUNTRY", "ORIGIN_SOURCE", "days_since"]]
-    # mask = mask[mask['days_since'] <= (par["nw_global"] )*7] #
-    mask = mask[
-        mask["days_since"]
-        <= (max(par["time_range_stats_bl"], par["time_range_stats_ma"])) * 7
-    ]
-    df_data = df_data.merge(mask, on=["COUNTRY", "ORIGIN_SOURCE"], how="right")
 
     # (1) advanced pre-processing (Slope)
     obj = compute_recent_slope(
@@ -439,11 +404,12 @@ def prepare_flunet_data(df_dat, par, ts_today):
 
     df_trace_bl, trace_x_range_bl, dfbl_temp, stats_x_range_bl = obj  # unwrap
 
+    # keep onyl rows with a valid value of SLOPE , REL_BURDEN
+    dfma_temp = dfma_temp.dropna(subset=["SLOPE"])
+    dfbl_temp = dfbl_temp.dropna(subset=["REL_BURDEN"])
+
     # (3) combine bl and slope to compute PERC_CHANGE
     dfma_temp = compute_percent_change(dfma_temp, dfbl_temp)
-
-    # keep onyl rows with a valid value of REL_BURDEN
-    dfbl_temp = dfbl_temp.dropna(subset=["REL_BURDEN"])
 
     # (4) derive new indicator columns for 'COMBINED' = 'MAXCOMBINE'
     dfbl_temp["rel_burden_is_max"] = dfbl_temp["REL_BURDEN"].eq(
@@ -455,14 +421,12 @@ def prepare_flunet_data(df_dat, par, ts_today):
 
     output_li = {
         "df_data": df_data,
-        # "df_latest_data" : df_latest_data,
         "df_trace_ma": df_trace_ma,
         "trace_x_range_ma": trace_x_range_ma,
         "stats_x_range_ma": stats_x_range_ma,
         "df_trace_bl": df_trace_bl,
         "trace_x_range_bl": trace_x_range_bl,
         "stats_x_range_bl": stats_x_range_bl,
-        # "df_metri_merged" : df_metri_merged,
         "df_metri_ma": dfma_temp,
         "df_metri_bl": dfbl_temp,
     }
