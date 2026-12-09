@@ -364,7 +364,7 @@ def compute_percent_change(dfma_temp, dfbl_temp):
 
 
 # main wrapper for all pre-processing
-def prepare_flunet_data(df_dat, par, ts_today):
+def prepare_flunet_data(df_dat, par, ts_today, sha256_download, dl_status):
 
     df_data = preprocess_flunet_data(df=df_dat)
 
@@ -417,6 +417,10 @@ def prepare_flunet_data(df_dat, par, ts_today):
     )
 
     output_li = {
+        "ts_download" : ts_today,
+        "sha256_download" : sha256_download,
+        "dl_status" : dl_status,
+        # 
         "df_data": df_data,
         "df_trace_ma": df_trace_ma,
         "trace_x_range_ma": trace_x_range_ma,
