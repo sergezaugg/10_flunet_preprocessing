@@ -62,12 +62,7 @@ def downloaded_data():
 ])
 def processed_data(request, downloaded_data):
     df_dat, ts_download, sha256_download, dl_status = downloaded_data
-
-    return prepare_flunet_data(
-        df_dat,
-        par=request.param,
-        ts_today=ts_download,
-    )
+    return prepare_flunet_data(df_dat, request.param, ts_download, sha256_download, dl_status)
 
 
 # --------------------------------------------------
@@ -93,6 +88,10 @@ def test_download(downloaded_data):
 
 def test_preprocessing_output_keys(processed_data):
     expected_keys = {
+        "ts_download",
+        "sha256_download",
+        "dl_status",
+        # 
         "df_data",
         "df_trace_ma",
         "trace_x_range_ma",
