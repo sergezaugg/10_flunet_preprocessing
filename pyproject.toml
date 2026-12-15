@@ -4,15 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flunet_preproc"
-version = "1.0.7"
+version = "1.0.7.2"
 description = "Shared data Flunet preprocessing functions"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.13"
 dependencies = [
     "pandas>=3.0",
     "numpy>=2.5",
     "requests>=2.34"
 ]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+py-modules = ["flunet_preproc"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
 

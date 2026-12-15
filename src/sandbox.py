@@ -1,26 +1,61 @@
 # --------------------
 # Author : Serge Zaugg
 # Description : misc stuff
+#  run locally : streamlit run stmain.py
 # --------------------
 
 
-# run locally : streamlit run stmain.py
-# from src.flunet_preproc import download_flunet_data, prepare_flunet_data
+# ---------------------------
+# install local code in dev mode
 # pip install -e .
-# pip install .
+# pip uninstall flunet_preproc
 
-# run locally : streamlit run stmain.py
+
+# ---------------------------
+# Build package
+# pip install build
+# python -m build
+
+# pip install https://github.com/sergezaugg/10_flunet_preprocessing/releases/download/v1.0.0/flunet_preproc-1.0.0-py3-none-any.whl
+# pip install dist/flunet_preproc-1.0.7-py3-none-any.whl
+# pip install --upgrade dist/flunet_preproc-1.0.7.2-py3-none-any.whl
+
+
+# ---------------------------
+# run test in dev mode
+# pip install pytest
+# pip install -e .
+# pytest tests/test_full.py -v
+
+
+
+
+
+
+
+
+
+
+
+# ---------------------------
+# install from github source code 
+
 # pip install --upgrade git+https://github.com/sergezaugg/10_flunet_preprocessing.git@main
 # flunet_preproc @ git+https://github.com/sergezaugg/10_flunet_preprocessing.git@ae3c91edd98de048ac6a64c754d213408099bae2
 # flunet_preproc @ git+https://github.com/sergezaugg/10_flunet_preprocessing.git@v1.0.3
 # flunet_preproc @ git+https://github.com/sergezaugg/10_flunet_preprocessing.git@v1.0.5
 
 
-# ---------------------------
-# pip install pytest
-# pip install -e .
-# pytest tests/test_full.py -v
-# pytest tests/test_full.py -v -rP
+
+
+
+
+
+
+
+
+
+
 
 
 # ---------------------------
