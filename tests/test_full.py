@@ -1,11 +1,13 @@
 # --------------------
 # Author : Serge Zaugg
 # Description: Full FluNet integration test
+# pip install -e .
 # --------------------
 
-import pandas as pd
 import pytest
 import datetime
+
+import pandas as pd
 
 from flunet_preproc import download_flunet_data, prepare_flunet_data
 

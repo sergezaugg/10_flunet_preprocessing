@@ -1,6 +1,7 @@
 # --------------------
 # Author : Serge Zaugg
 # Description : flunet preprocessing
+# pip install -e .
 # --------------------
 
 from flunet_preproc import download_flunet_data, prepare_flunet_data
