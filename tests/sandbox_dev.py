@@ -4,42 +4,6 @@
 #  run locally : streamlit run stmain.py
 # --------------------
 
-
-# ---------------------------
-# install local code in dev mode
-
-# pip install pytest
-
-# pip install -e .
-
-# pip uninstall flunet_preproc
-
-# ---------------------------
-# run test in dev mode
-
-# pytest tests/test_full.py -v
-# python -m pytest tests/test_full.py -v
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # ---------------------------
 # pip install ruff
 
