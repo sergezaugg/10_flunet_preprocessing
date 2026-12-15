@@ -1,6 +1,6 @@
 # FluNet Preprocessing
 
-[![Python package tests](https://github.com/sergezaugg/10_flunet_preprocessing/actions/workflows/tests.yml/badge.svg)](https://github.com/sergezaugg/10_flunet_preprocessing/actions/workflows/tests.yml)
+[![Build&Test](https://github.com/sergezaugg/10_flunet_preprocessing/actions/workflows/build_and_tests.yml/badge.svg)](https://github.com/sergezaugg/10_flunet_preprocessing/actions/workflows/build_and_tests.yml)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 [![GitHub tag](https://img.shields.io/github/v/tag/sergezaugg/10_flunet_preprocessing)](https://github.com/sergezaugg/10_flunet_preprocessing/tags)
 ![License](https://img.shields.io/badge/license-MIT-green)
