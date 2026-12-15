@@ -18,6 +18,7 @@
 # run test in dev mode
 
 # pytest tests/test_full.py -v
+# pytest tests/test_full.py -v
 
 
 

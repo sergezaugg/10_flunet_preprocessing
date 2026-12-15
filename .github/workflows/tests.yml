@@ -1,4 +1,3 @@
-
 name: Python package tests
 
 on:
@@ -26,3 +25,5 @@ jobs:
 
       - name: Run tests
         run: pytest tests/test_full.py -v
+
+        
