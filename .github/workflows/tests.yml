@@ -1,9 +1,9 @@
-
-name: Python package tests
+name: Python code direct tests
 
 on:
-  pull_request:
-    branches: [main]
+  #pull_request:
+  #  branches: [main]
+  workflow_dispatch:
 
 jobs:
   test:
@@ -24,5 +24,10 @@ jobs:
           pip install -e .
           pip install pytest
 
+      - name: check pip install
+        run: pip list  
+
       - name: Run tests
         run: pytest tests/test_full.py -v
+
+        
