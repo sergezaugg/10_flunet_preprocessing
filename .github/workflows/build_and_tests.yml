@@ -25,10 +25,10 @@ jobs:
       - name: Build package
         run: python -m build
 
-      #- name: Install built wheel
-      #  run: pip install dist/*.whl # if i remove this ?
+      - name: Install built wheel
+        run: pip install dist/*.whl # if i remove this ?
 
-      - name: check pip install
+      - name: Check pip install
         run: pip list  
 
       - name: Run tests

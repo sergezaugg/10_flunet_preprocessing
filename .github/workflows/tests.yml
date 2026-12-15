@@ -23,6 +23,9 @@ jobs:
           pip install -e .
           pip install pytest
 
+      - name: check pip install
+        run: pip list  
+
       - name: Run tests
         run: pytest tests/test_full.py -v
 
