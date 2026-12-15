@@ -17,12 +17,15 @@
 # python -m build
 
 # pip install https://github.com/sergezaugg/10_flunet_preprocessing/releases/download/v1.0.0/flunet_preproc-1.0.0-py3-none-any.whl
+# pip install https://github.com/sergezaugg/10_flunet_preprocessing/releases/download/v1.0.0/flunet_preproc-1.0.0-py3-none-any.whl
+# pip install https://github.com/sergezaugg/10_flunet_preprocessing/releases/download/v1.0.7.2/flunet_preproc-1.0.7.2-py3-none-any.whl
 # pip install dist/flunet_preproc-1.0.7-py3-none-any.whl
-# pip install --upgrade dist/flunet_preproc-1.0.7.2-py3-none-any.whl
+# pip install --upgrade dist/flunet_preproc-1.0.8-py3-none-any.whl
 
 
 # ---------------------------
 # run test in dev mode
+# pip uninstall flunet_preproc
 # pip install pytest
 # pip install -e .
 # pytest tests/test_full.py -v
