@@ -4,10 +4,10 @@
 # pip install -e .
 # --------------------
 
-import pytest
 import datetime
 
 import pandas as pd
+import pytest
 
 from flunet_preproc import download_flunet_data, prepare_flunet_data
 
@@ -22,8 +22,6 @@ PARAM_LI_1 = {
     "time_range_trace_ma": 20,
     "time_range_stats_ma": 6,
     "ma_n_min": 3,  # min n to compute slope
-    "ma_bin_size": 3,
-    "ma_degree": 1,
     # (2) advanced pre-processing (burden / above Baseline)
     "time_range_basli_bl": 52 * 4,
     "time_range_trace_bl": 20,
@@ -49,26 +47,31 @@ PARAM_LI_3["ma_n_min"] = 2
 PARAM_LI_3["time_range_stats_bl"] = 5
 PARAM_LI_3["bl_n_min"] = 2
 
+
 @pytest.fixture(scope="session")
 def downloaded_data():
     return download_flunet_data(FLUNET_DATA_URL=FLUNET_DATA_URL)
 
 
-
-
-# apply to several parameter sets 
-@pytest.fixture(scope="session", params=[
-    PARAM_LI_1,
-    PARAM_LI_2,
-    PARAM_LI_3,
-])
+# apply to several parameter sets
+@pytest.fixture(
+    scope="session",
+    params=[
+        PARAM_LI_1,
+        PARAM_LI_2,
+        PARAM_LI_3,
+    ],
+)
 def processed_data(request, downloaded_data):
     df_dat, ts_download, sha256_download, dl_status = downloaded_data
-    return prepare_flunet_data(df_dat, request.param, ts_download, sha256_download, dl_status)
+    return prepare_flunet_data(
+        df_dat, request.param, ts_download, sha256_download, dl_status
+    )
 
 
 # --------------------------------------------------
 #  tests
+
 
 def test_package_import():
     assert callable(download_flunet_data)
@@ -93,7 +96,6 @@ def test_preprocessing_output_keys(processed_data):
         "ts_download",
         "sha256_download",
         "dl_status",
-        # 
         "df_data",
         "df_trace_ma",
         "trace_x_range_ma",
@@ -123,15 +125,28 @@ def test_preprocessing_returns_dataframes(processed_data):
 
 def test_preprocessing_output_columns(processed_data):
     assert {"COUNTRY", "INF_ALL"}.issubset(processed_data["df_data"].columns)
-    assert {"COUNTRY", "CNTRY", "ORIGIN_SOURCE", "ISO_WEEKSTARTDATE", "INF_A", "INF_B", "INF_ALL", }.issubset(processed_data["df_trace_bl"].columns)
-    assert {"COUNTRY", "CNTRY", "ORIGIN_SOURCE", "ISO_WEEKSTARTDATE", "INF_ALL", "INF_MA"}.issubset(processed_data["df_trace_ma"].columns)
+    assert {
+        "COUNTRY",
+        "CNTRY",
+        "ORIGIN_SOURCE",
+        "ISO_WEEKSTARTDATE",
+        "INF_A",
+        "INF_B",
+        "INF_ALL",
+    }.issubset(processed_data["df_trace_bl"].columns)
+    assert {
+        "COUNTRY",
+        "CNTRY",
+        "ORIGIN_SOURCE",
+        "ISO_WEEKSTARTDATE",
+        "INF_ALL",
+    }.issubset(processed_data["df_trace_ma"].columns)
 
 
 def test_preprocessing_metrics_columns(processed_data):
-    assert {"INF_ALL_BASELINE", "REL_BURDEN",   "rel_burden_is_max"}.issubset(processed_data["df_metri_bl"].columns)
-    assert {"INF_ALL_BASELINE", "PERC_CHANGE", "perc_change_is_max"}.issubset(processed_data["df_metri_ma"].columns)
-
-
-
-
-
+    assert {"INF_ALL_BASELINE", "REL_BURDEN", "rel_burden_is_max"}.issubset(
+        processed_data["df_metri_bl"].columns
+    )
+    assert {"INF_ALL_BASELINE", "PERC_CHANGE", "perc_change_is_max"}.issubset(
+        processed_data["df_metri_ma"].columns
+    )

@@ -30,7 +30,7 @@ def download_flunet_data(FLUNET_DATA_URL):
             csv_data, engine="c", on_bad_lines="skip", low_memory=False
         )
         # get a timestamp
-        ts = datetime.now()  
+        ts = datetime.now()
         data_source = "✔ Sucessfully downloaded"
 
     except (requests.RequestException, pd.errors.ParserError):
@@ -81,36 +81,12 @@ def keep_n_most_recent_weeks_2(df, ref_date, keep_n_weeks):
 # compute trend (slope)
 
 
-def cond_expect_last_polyfit(y, deg=1):
-    """
-    Conditional expectaion at last week from polynomial regression.
-    To be used by polyreg_by_country for curve smoothing
-    """
-    n = len(y)
-    x = np.arange(n)
-    coef = np.polyfit(x, y, deg)
-    return np.polyval(coef, n - 1)
-
-
-def polyreg_by_country_source(df, bin_size, deg):
-    df = df.sort_values(["ORIGIN_SOURCE", "COUNTRY", "ISO_WEEKSTARTDATE"]).copy()
-    df["INF_MA"] = (
-        df.groupby(["ORIGIN_SOURCE", "COUNTRY"])["INF_ALL"]
-        .rolling(bin_size, min_periods=bin_size)
-        .apply(lambda y: cond_expect_last_polyfit(y, deg), raw=True)
-        .reset_index(level=[0, 1], drop=True)
-    )
-    # ad-hoc corrections
-    df.loc[df["INF_MA"] < 0.0, "INF_MA"] = 0.0  # replace neg val by 0.0
-    return df
-
-
 def get_recency_slope(df, n_min):
     """
     TBD
     """
     # keep most recent per country (legacy - probably not needed)
-    df0 = df  
+    df0 = df
     df0 = df0.sort_values(["COUNTRY", "ISO_WEEKSTARTDATE"], ascending=[True, False])
     # compute slope from linear regression
     df0["SLOPE"] = (
@@ -119,15 +95,15 @@ def get_recency_slope(df, n_min):
             lambda g: (
                 np.polyfit(
                     (
-                        g.loc[g["INF_MA"].notna(), "ISO_WEEKSTARTDATE"]
+                        g.loc[g["INF_ALL"].notna(), "ISO_WEEKSTARTDATE"]
                         - g["ISO_WEEKSTARTDATE"].min()
                     ).dt.days
                     / 7,  # x normalize to 1 unit = week
-                    g.loc[g["INF_MA"].notna(), "INF_MA"],  # that is y
+                    g.loc[g["INF_ALL"].notna(), "INF_ALL"],  # that is y
                     1,  # degree 1 = linear regression
                 )[0]  # this is b1 = slope
                 # suppress output if n too small
-                if g["INF_MA"].notna().sum() >= n_min
+                if g["INF_ALL"].notna().sum() >= n_min
                 else np.nan
             ),
             include_groups=False,
@@ -148,18 +124,16 @@ def get_recency_slope(df, n_min):
     return df_slopes_all
 
 
-def compute_recent_slope(
-    df_data, ref_date, time_range_trace, time_range_stats, ma_bin_size, ma_degree, n_min
-):
+def compute_recent_slope(df_data, ref_date, time_range_trace, time_range_stats, n_min):
     """advanced pre-processing (Slope)"""
     df_ma = df_data  # .copy()
     df_ma = df_ma[["COUNTRY", "CNTRY", "ORIGIN_SOURCE", "ISO_WEEKSTARTDATE", "INF_ALL"]]
     df_ma, trace_x_range = keep_n_most_recent_weeks_2(
         df_ma, ref_date=ref_date, keep_n_weeks=time_range_trace
     )
-    df_trace = polyreg_by_country_source(df_ma, bin_size=ma_bin_size, deg=ma_degree)
+
     # regression
-    df0 = df_trace.copy()
+    df0 = df_ma.copy()
     df0, stats_x_range = keep_n_most_recent_weeks_2(
         df0, ref_date=ref_date, keep_n_weeks=time_range_stats
     )
@@ -168,7 +142,7 @@ def compute_recent_slope(
         for a in ["SENTINEL", "NONSENTINEL", "NOTDEFINED"]
     ]
     df_metri = pd.concat(df_metri, ignore_index=True)
-    return df_trace, trace_x_range, df_metri, stats_x_range
+    return df_ma, trace_x_range, df_metri, stats_x_range
 
 
 # -----------------------------
@@ -277,7 +251,7 @@ def compute_recent_level(
             INF_ALL_MAD=("INF_ALL_MAD", "first"),
             ISO_WEEKSTARTDATE=("ISO_WEEKSTARTDATE", "max"),
             CNTRY=("CNTRY", "first"),
-            MEAN_INF=("INF_ALL", "mean"),  #
+            MEAN_INF=("INF_ALL", "mean"),
         )
         .sort_values("N_ABOVE_BASELINE", ascending=False)  # sort
     )
@@ -375,9 +349,6 @@ def prepare_flunet_data(df_dat, par, ts_today, sha256_download, dl_status):
         ref_date=ts_today,
         time_range_trace=par["time_range_trace_ma"],
         time_range_stats=par["time_range_stats_ma"],
-        # smoother
-        ma_bin_size=par["ma_bin_size"],
-        ma_degree=par["ma_degree"],
         n_min=par["ma_n_min"],
     )
 
@@ -417,10 +388,10 @@ def prepare_flunet_data(df_dat, par, ts_today, sha256_download, dl_status):
     )
 
     output_li = {
-        "ts_download" : ts_today,
-        "sha256_download" : sha256_download,
-        "dl_status" : dl_status,
-        # 
+        "par": par,
+        "ts_download": ts_today,
+        "sha256_download": sha256_download,
+        "dl_status": dl_status,
         "df_data": df_data,
         "df_trace_ma": df_trace_ma,
         "trace_x_range_ma": trace_x_range_ma,
