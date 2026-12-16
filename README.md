@@ -27,7 +27,7 @@ python -m build
 ## Install wheel
 ```bash
 pip install https://github.com/sergezaugg/10_flunet_preprocessing/releases/download/v1.X.X/flunet_preproc-1.X.X-py3-none-any.whl
-pip install dist/flunet_preproc-1.X.X-py3-none-any.whl
+pip install dist/flunet_preproc-1.X.X-py3-none-any.whl    
 
 ```
 
