@@ -81,28 +81,28 @@ def keep_n_most_recent_weeks_2(df, ref_date, keep_n_weeks):
 # compute trend (slope)
 
 
-def cond_expect_last_polyfit(y, deg=1):
-    """
-    Conditional expectaion at last week from polynomial regression.
-    To be used by polyreg_by_country for curve smoothing
-    """
-    n = len(y)
-    x = np.arange(n)
-    coef = np.polyfit(x, y, deg)
-    return np.polyval(coef, n - 1)
+# def cond_expect_last_polyfit(y, deg=1):
+#     """
+#     Conditional expectaion at last week from polynomial regression.
+#     To be used by polyreg_by_country for curve smoothing
+#     """
+#     n = len(y)
+#     x = np.arange(n)
+#     coef = np.polyfit(x, y, deg)
+#     return np.polyval(coef, n - 1)
 
 
-def polyreg_by_country_source(df, bin_size, deg):
-    df = df.sort_values(["ORIGIN_SOURCE", "COUNTRY", "ISO_WEEKSTARTDATE"]).copy()
-    df["INF_MA"] = (
-        df.groupby(["ORIGIN_SOURCE", "COUNTRY"])["INF_ALL"]
-        .rolling(bin_size, min_periods=bin_size)
-        .apply(lambda y: cond_expect_last_polyfit(y, deg), raw=True)
-        .reset_index(level=[0, 1], drop=True)
-    )
-    # ad-hoc corrections
-    df.loc[df["INF_MA"] < 0.0, "INF_MA"] = 0.0  # replace neg val by 0.0
-    return df
+# def polyreg_by_country_source(df, bin_size, deg):
+#     df = df.sort_values(["ORIGIN_SOURCE", "COUNTRY", "ISO_WEEKSTARTDATE"]).copy()
+#     df["INF_MA"] = (
+#         df.groupby(["ORIGIN_SOURCE", "COUNTRY"])["INF_ALL"]
+#         .rolling(bin_size, min_periods=bin_size)
+#         .apply(lambda y: cond_expect_last_polyfit(y, deg), raw=True)
+#         .reset_index(level=[0, 1], drop=True)
+#     )
+#     # ad-hoc corrections
+#     df.loc[df["INF_MA"] < 0.0, "INF_MA"] = 0.0  # replace neg val by 0.0
+#     return df
 
 
 def get_recency_slope(df, n_min):
@@ -157,7 +157,16 @@ def compute_recent_slope(
     df_ma, trace_x_range = keep_n_most_recent_weeks_2(
         df_ma, ref_date=ref_date, keep_n_weeks=time_range_trace
     )
-    df_trace = polyreg_by_country_source(df_ma, bin_size=ma_bin_size, deg=ma_degree)
+
+    
+    # df_trace = polyreg_by_country_source(df_ma, bin_size=ma_bin_size, deg=ma_degree)
+
+    # temp construct 
+    df_trace = df_ma
+    df_trace["INF_MA"] = df_trace["INF_ALL"].copy()
+    
+
+
     # regression
     df0 = df_trace.copy()
     df0, stats_x_range = keep_n_most_recent_weeks_2(
