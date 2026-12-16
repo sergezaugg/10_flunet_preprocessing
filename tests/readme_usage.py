@@ -11,8 +11,6 @@ PARAM_LI_1 = {
     "time_range_trace_ma": 20,  # 15
     "time_range_stats_ma": 6,  # 6,
     "ma_n_min": 3,  # 3, # min n to compute slope
-    "ma_bin_size": 3,  # bin size of smoother
-    "ma_degree": 1,
     # (2) pre-processing (burden / above Baseline)
     "time_range_basli_bl": 52 * 4,
     "time_range_trace_bl": 20,

@@ -22,8 +22,6 @@ PARAM_LI_1 = {
     "time_range_trace_ma": 20,
     "time_range_stats_ma": 6,
     "ma_n_min": 3,  # min n to compute slope
-    "ma_bin_size": 3,
-    "ma_degree": 1,
     # (2) advanced pre-processing (burden / above Baseline)
     "time_range_basli_bl": 52 * 4,
     "time_range_trace_bl": 20,
@@ -124,7 +122,7 @@ def test_preprocessing_returns_dataframes(processed_data):
 def test_preprocessing_output_columns(processed_data):
     assert {"COUNTRY", "INF_ALL"}.issubset(processed_data["df_data"].columns)
     assert {"COUNTRY", "CNTRY", "ORIGIN_SOURCE", "ISO_WEEKSTARTDATE", "INF_A", "INF_B", "INF_ALL", }.issubset(processed_data["df_trace_bl"].columns)
-    assert {"COUNTRY", "CNTRY", "ORIGIN_SOURCE", "ISO_WEEKSTARTDATE", "INF_ALL", "INF_MA"}.issubset(processed_data["df_trace_ma"].columns)
+    assert {"COUNTRY", "CNTRY", "ORIGIN_SOURCE", "ISO_WEEKSTARTDATE", "INF_ALL"}.issubset(processed_data["df_trace_ma"].columns)
 
 
 def test_preprocessing_metrics_columns(processed_data):
