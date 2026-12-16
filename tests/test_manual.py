@@ -25,46 +25,18 @@ PARAM_LI_1 = {
     "na_thld": 0.40,  # tolerance for prop NAs
 }
 
-# make a second parameters version
-PARAM_LI_2 = PARAM_LI_1.copy()
-PARAM_LI_2["time_range_stats_ma"] = 9
-PARAM_LI_2["ma_n_min"] = 5
-PARAM_LI_2["time_range_stats_bl"] = 9
-PARAM_LI_2["bl_n_min"] = 5
-
-PARAM_LI_3 = PARAM_LI_1.copy()
-PARAM_LI_3["time_range_stats_ma"] = 5
-PARAM_LI_3["ma_n_min"] = 2
-PARAM_LI_3["time_range_stats_bl"] = 5
-PARAM_LI_3["bl_n_min"] = 2
-
 # download and pre-process
 df_dat, ts_download, sha256_download, dl_status = download_flunet_data(
     FLUNET_DATA_URL=FLUNET_DATA_URL
 )
 
-
 # apply main wrapper function
 output_li_1 = prepare_flunet_data(
     df_dat, PARAM_LI_1, ts_download, sha256_download, dl_status
 )
-output_li_2 = prepare_flunet_data(
-    df_dat, PARAM_LI_2, ts_download, sha256_download, dl_status
-)
-output_li_3 = prepare_flunet_data(
-    df_dat, PARAM_LI_3, ts_download, sha256_download, dl_status
-)
-
 
 output_li_1["df_metri_bl"]["COUNTRY"].unique().shape
-output_li_2["df_metri_bl"]["COUNTRY"].unique().shape
-output_li_3["df_metri_bl"]["COUNTRY"].unique().shape
-
-
 output_li_1["df_metri_ma"]["COUNTRY"].unique().shape
-output_li_2["df_metri_ma"]["COUNTRY"].unique().shape
-output_li_3["df_metri_ma"]["COUNTRY"].unique().shape
-
 
 # output objects
 len(output_li_1.keys())
