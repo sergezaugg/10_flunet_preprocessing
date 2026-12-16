@@ -388,6 +388,7 @@ def prepare_flunet_data(df_dat, par, ts_today, sha256_download, dl_status):
     )
 
     output_li = {
+        "par": par,
         "ts_download": ts_today,
         "sha256_download": sha256_download,
         "dl_status": dl_status,

@@ -35,6 +35,8 @@ output_li_1 = prepare_flunet_data(
     df_dat, PARAM_LI_1, ts_download, sha256_download, dl_status
 )
 
+output_li_1['par']
+
 output_li_1["df_metri_bl"]["COUNTRY"].unique().shape
 output_li_1["df_metri_ma"]["COUNTRY"].unique().shape
 
