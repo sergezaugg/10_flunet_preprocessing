@@ -45,19 +45,25 @@ df_dat, ts_download, sha256_download, dl_status = download_flunet_data(
 
 
 # apply main wrapper function
-output_li_1 = prepare_flunet_data(df_dat, PARAM_LI_1, ts_download, sha256_download , dl_status)
-output_li_2 = prepare_flunet_data(df_dat, PARAM_LI_2, ts_download, sha256_download , dl_status)
-output_li_3 = prepare_flunet_data(df_dat, PARAM_LI_3, ts_download, sha256_download , dl_status)
+output_li_1 = prepare_flunet_data(
+    df_dat, PARAM_LI_1, ts_download, sha256_download, dl_status
+)
+output_li_2 = prepare_flunet_data(
+    df_dat, PARAM_LI_2, ts_download, sha256_download, dl_status
+)
+output_li_3 = prepare_flunet_data(
+    df_dat, PARAM_LI_3, ts_download, sha256_download, dl_status
+)
 
 
-output_li_1["df_metri_bl"]['COUNTRY'].unique().shape
-output_li_2["df_metri_bl"]['COUNTRY'].unique().shape
-output_li_3["df_metri_bl"]['COUNTRY'].unique().shape
+output_li_1["df_metri_bl"]["COUNTRY"].unique().shape
+output_li_2["df_metri_bl"]["COUNTRY"].unique().shape
+output_li_3["df_metri_bl"]["COUNTRY"].unique().shape
 
 
-output_li_1["df_metri_ma"]['COUNTRY'].unique().shape
-output_li_2["df_metri_ma"]['COUNTRY'].unique().shape
-output_li_3["df_metri_ma"]['COUNTRY'].unique().shape
+output_li_1["df_metri_ma"]["COUNTRY"].unique().shape
+output_li_2["df_metri_ma"]["COUNTRY"].unique().shape
+output_li_3["df_metri_ma"]["COUNTRY"].unique().shape
 
 
 # output objects
@@ -82,16 +88,3 @@ output_li_1["stats_x_range_bl"]
 # only rows with an actual metric values are here
 output_li_1["df_metri_bl"].shape
 output_li_1["df_metri_ma"].shape
-
-
-
-
-
-
-
-
-
-
-
-
-

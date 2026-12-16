@@ -30,7 +30,7 @@ def download_flunet_data(FLUNET_DATA_URL):
             csv_data, engine="c", on_bad_lines="skip", low_memory=False
         )
         # get a timestamp
-        ts = datetime.now()  
+        ts = datetime.now()
         data_source = "✔ Sucessfully downloaded"
 
     except (requests.RequestException, pd.errors.ParserError):
@@ -80,12 +80,13 @@ def keep_n_most_recent_weeks_2(df, ref_date, keep_n_weeks):
 # -----------------------------
 # compute trend (slope)
 
+
 def get_recency_slope(df, n_min):
     """
     TBD
     """
     # keep most recent per country (legacy - probably not needed)
-    df0 = df  
+    df0 = df
     df0 = df0.sort_values(["COUNTRY", "ISO_WEEKSTARTDATE"], ascending=[True, False])
     # compute slope from linear regression
     df0["SLOPE"] = (
@@ -123,9 +124,7 @@ def get_recency_slope(df, n_min):
     return df_slopes_all
 
 
-def compute_recent_slope(
-    df_data, ref_date, time_range_trace, time_range_stats, n_min
-):
+def compute_recent_slope(df_data, ref_date, time_range_trace, time_range_stats, n_min):
     """advanced pre-processing (Slope)"""
     df_ma = df_data  # .copy()
     df_ma = df_ma[["COUNTRY", "CNTRY", "ORIGIN_SOURCE", "ISO_WEEKSTARTDATE", "INF_ALL"]]
@@ -252,7 +251,7 @@ def compute_recent_level(
             INF_ALL_MAD=("INF_ALL_MAD", "first"),
             ISO_WEEKSTARTDATE=("ISO_WEEKSTARTDATE", "max"),
             CNTRY=("CNTRY", "first"),
-            MEAN_INF=("INF_ALL", "mean"),  #
+            MEAN_INF=("INF_ALL", "mean"),
         )
         .sort_values("N_ABOVE_BASELINE", ascending=False)  # sort
     )
@@ -389,10 +388,9 @@ def prepare_flunet_data(df_dat, par, ts_today, sha256_download, dl_status):
     )
 
     output_li = {
-        "ts_download" : ts_today,
-        "sha256_download" : sha256_download,
-        "dl_status" : dl_status,
-        # 
+        "ts_download": ts_today,
+        "sha256_download": sha256_download,
+        "dl_status": dl_status,
         "df_data": df_data,
         "df_trace_ma": df_trace_ma,
         "trace_x_range_ma": trace_x_range_ma,

@@ -10,6 +10,7 @@
 # my routine
 # ruff check . --select I --fix  # Import sorting
 # ruff check . --select F --fix  # Unused imports, undefined variables
+# ruff check . --exclude "*test*"
 # ruff format .
 
 
