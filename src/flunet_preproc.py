@@ -387,8 +387,30 @@ def prepare_flunet_data(df_dat, par, ts_today, sha256_download, dl_status):
         dfma_temp.groupby("COUNTRY")["PERC_CHANGE"].transform("max")
     )
 
+    # rename par keys more user-friendly 
+    key_mapping = {
+        "time_range_trace_ma": "Number of weeks to show (Trend)",
+        "time_range_stats_ma": "Number of weeks used to compute Trend",
+        "ma_n_min": "Minimum number of weeks with a value required to compute Trend",
+        "time_range_basli_bl": "Number of weeks used for BL threshold computation",
+        "time_range_trace_bl": "Number of weeks to show (Burden)",
+        "time_range_stats_bl": "Number of weeks used to compute Burden",
+        "bl_n_min": "Minimum number of weeks with a value required to compute Burden",
+        "quantile_val": "Quantile used to compute BL incidence",
+        "mad_factor": "BL threshold = BL incidence + (MAD factor × MAD)",
+        "tol_thld": "Enforced minimum value of BL threshold",
+        "na_thld": "Suppress BL threshold if proportion of NAs exceeds this value",
+    }
+
+    par_named = {
+        key_mapping.get(key, key): value
+        for key, value in par.items()
+    }
+
+    # prepare output list
     output_li = {
         "par": par,
+        "par_named": par_named,
         "ts_download": ts_today,
         "sha256_download": sha256_download,
         "dl_status": dl_status,
