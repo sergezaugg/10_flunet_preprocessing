@@ -6,6 +6,7 @@ on:
 
 jobs:
   test:
+    name: test-built-python-pkg
     runs-on: ubuntu-latest
 
     steps:
