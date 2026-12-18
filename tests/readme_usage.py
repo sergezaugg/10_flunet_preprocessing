@@ -37,6 +37,7 @@ len(out_li.keys())  # should have 12 items
 
 # pass-through from args
 out_li["par"]
+out_li["par_named"]
 out_li["ts_download"]
 out_li["sha256_download"]
 out_li["dl_status"]
