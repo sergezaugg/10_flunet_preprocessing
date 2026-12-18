@@ -36,9 +36,7 @@ output_li_1 = prepare_flunet_data(
 )
 
 output_li_1['par']
-
-output_li_1["df_metri_bl"]["COUNTRY"].unique().shape
-output_li_1["df_metri_ma"]["COUNTRY"].unique().shape
+output_li_1['par_named']
 
 # output objects
 len(output_li_1.keys())
